@@ -24,4 +24,24 @@ messagesRouter.post('/', async (req, res) => {
     }
 });
 
+messagesRouter.get('/', async (req, res) => {
+    try {
+        const files = await fs.readdir(path);
+
+        const lastFiles = files.slice(-5);
+
+        const messages = await Promise.all(
+            lastFiles.map(async (file) => {
+                const fileContent = await fs.readFile(`${path}/${file}`);
+                return JSON.parse(fileContent.toString());
+            })
+        );
+
+        res.send(messages);
+    } catch (e) {
+        console.error(e);
+        res.status(500).send('Internal Server Error');
+    }
+});
+
 export default messagesRouter;
